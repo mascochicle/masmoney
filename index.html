@@ -18,6 +18,7 @@
   --nuevo-bg:#173d27; --nuevo-ink:#5fd08d;     /* el "+ nuevo" de las listas */
   --del-line:#4a2b28;                          /* borde del botón Borrar */
   --avres-bg:#3a2a12; --avres-line:#6b4c1d; --avres-ink:#f0d9a8;   /* aviso de respaldo */
+  --dia-bg:#2e2410; --dia-line:#4d3d1c; --dia-ink:#f0d9a8;          /* renglón del día con su saldo */
   --scrim:rgba(0,0,0,.6);
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;}
@@ -430,8 +431,11 @@ button{font-family:inherit;}
    nombre de la categoría queda en gris (Marco, 12-ago-2026). La fecha es lo que organiza
    la lista; el nombre ya se reconoce por el emoji y el monto. */
 .daylb{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);font-weight:800;padding:11px 16px 6px;}
+/* 4-dic-2026, Marco eligió la opción B: al ver una cuenta, el renglón del día va en amarillo de la
+   fecha al saldo, para que el saldo se distinga de los movimientos (.conSd lo pone filasMov) */
 .daylb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
-.daysd{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;color:var(--mut);white-space:nowrap;}
+.daylb.conSd{background:var(--dia-bg);border-bottom:1px solid var(--dia-line);padding:9px 16px 7px;}
+.daysd{text-transform:none;letter-spacing:0;font-weight:700;font-size:13px;color:var(--dia-ink);white-space:nowrap;}
 .daysd.neg{color:var(--gasto);}
 /* Deslizar un movimiento para BORRARLO, como Gmail (Marco, 12-ago-2026, con video). El
    panel rojo con el bote se queda quieto detrás y el renglón se desliza encima. Los dos
@@ -1185,7 +1189,7 @@ body.capturando .tabbar{display:none;}
   <div class="toast" id="toast">Guardado</div>
 </div>
 
-<script>window.MM_VER="20261204-1311";
+<script>window.MM_VER="20261204-1328";
 
 /* ===== primera vez: sin cuentas no hay nada que enseñar, solo importar ===== */
 function primeraVez(){ var v=ld(K_CTA,null); return !v || !v.length; }
@@ -4767,7 +4771,7 @@ function filasMov(L,c,neto){
     var sd='';
     if(c){ var v=saldoDe(c,A.filter(function(m){ return m.fecha<=f; }));
       sd='<span class="daysd'+((deu?v>0.005:v<-0.005)?' neg':'')+'">'+(deu?'Deuda ':'Saldo ')+fmtM(v,c.mon)+'</span>'; }
-    return '<div class="daylb"><span>'+dlargo(f)+'</span>'+sd+'</div>'+dias[f].map(function(m){return filaMov(m,c&&c.id,neto);}).join('');
+    return '<div class="daylb'+(c?' conSd':'')+'"><span>'+dlargo(f)+'</span>'+sd+'</div>'+dias[f].map(function(m){return filaMov(m,c&&c.id,neto);}).join('');
   }).join('');
 }
 /* ================= calendario, como la pestaña "Hoy" de Money Pro =================
@@ -5772,6 +5776,7 @@ var TEMAS=[
    '--accent-soft':'#22305c', '--accent-ink':'#9fb2ff', '--soft-ink':'#cdd6f8',
    '--chip-bg':'#3d3320', '--vje-bg':'#173d47', '--nuevo-bg':'#1c4630', '--del-line':'#52322e',
    '--avres-bg':'#40311a', '--avres-line':'#75542a', '--avres-ink':'#f2dfb2',
+   '--dia-bg':'#352a17', '--dia-line':'#5a4626', '--dia-ink':'#f2dfb2',
    '--scrim':'rgba(4,12,20,.62)'}},
  {n:'Día', d:'claro', v:{
    '--fondo':'#e9edf2', '--ground':'#ffffff', '--surface':'#f2f4f7', '--surface2':'#e7eaef',
@@ -5782,6 +5787,7 @@ var TEMAS=[
    '--vje-bg':'#dff3f4', '--vje-ink':'#12666e',
    '--nuevo-bg':'#e0f5e8', '--nuevo-ink':'#1e7a45', '--del-line':'#f0c9c5',
    '--avres-bg':'#fff4dc', '--avres-line':'#e6c98a', '--avres-ink':'#7a5410',
+   '--dia-bg':'#fff1b8', '--dia-line':'#f0d78c', '--dia-ink':'#6b5200',
    '--scrim':'rgba(23,26,31,.38)'}}
 ];
 /* "Sistema" no es un tema más: es un índice aparte que se resuelve al vuelo contra el modo
