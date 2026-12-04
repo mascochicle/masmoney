@@ -430,6 +430,9 @@ button{font-family:inherit;}
    nombre de la categoría queda en gris (Marco, 12-ago-2026). La fecha es lo que organiza
    la lista; el nombre ya se reconoce por el emoji y el monto. */
 .daylb{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink);font-weight:800;padding:11px 16px 6px;}
+.daylb{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.daysd{text-transform:none;letter-spacing:0;font-weight:600;font-size:13px;color:var(--mut);white-space:nowrap;}
+.daysd.neg{color:var(--gasto);}
 /* Deslizar un movimiento para BORRARLO, como Gmail (Marco, 12-ago-2026, con video). El
    panel rojo con el bote se queda quieto detrás y el renglón se desliza encima. Los dos
    lados borran: aquí no hay "archivar", así que no hay por qué distinguirlos. El renglón
@@ -1182,7 +1185,7 @@ body.capturando .tabbar{display:none;}
   <div class="toast" id="toast">Guardado</div>
 </div>
 
-<script>window.MM_VER="20261127-1050";
+<script>window.MM_VER="20261204-1311";
 
 /* ===== primera vez: sin cuentas no hay nada que enseñar, solo importar ===== */
 function primeraVez(){ var v=ld(K_CTA,null); return !v || !v.length; }
@@ -4756,8 +4759,15 @@ function borraConDeshacer(id){
 function filasMov(L,c,neto){
   var dias={}, orden=[];
   L.forEach(function(m){ if(!dias[m.fecha]){dias[m.fecha]=[];orden.push(m.fecha);} dias[m.fecha].push(m); });
+  /* 4-dic-2026, Marco: al ver UNA cuenta, cada día lleva a la derecha cómo quedó el saldo al
+     cerrar ese día ("que se vaya viendo el saldo dependiendo de la operación"). Es saldoDe con
+     los movimientos hasta ese día, el mismo cálculo del saldo de arriba: el de hoy cuadra con él. */
+  var A=c?movs():null, deu=c&&(c.g==='tarjeta'||c.g==='credito');
   return orden.map(function(f){
-    return '<div class="daylb">'+dlargo(f)+'</div>'+dias[f].map(function(m){return filaMov(m,c&&c.id,neto);}).join('');
+    var sd='';
+    if(c){ var v=saldoDe(c,A.filter(function(m){ return m.fecha<=f; }));
+      sd='<span class="daysd'+((deu?v>0.005:v<-0.005)?' neg':'')+'">'+(deu?'Deuda ':'Saldo ')+fmtM(v,c.mon)+'</span>'; }
+    return '<div class="daylb"><span>'+dlargo(f)+'</span>'+sd+'</div>'+dias[f].map(function(m){return filaMov(m,c&&c.id,neto);}).join('');
   }).join('');
 }
 /* ================= calendario, como la pestaña "Hoy" de Money Pro =================
